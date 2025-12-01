@@ -317,14 +317,34 @@ def extract_zip_file(zip_path: str, extract_to: str):
             extracted_files = zip_ref.namelist()
             log_debug(f"Extracted {len(extracted_files)} files")
 
-            # Find XLS file
+            # Find XLS files
             xls_files = [f for f in extracted_files if f.endswith('.xls') or f.endswith('.xlsx')]
 
             if xls_files:
-                xls_file = xls_files[0]
-                xls_path = os.path.join(extract_to, xls_file)
-                log_debug(f"Found XLS file: {xls_file}", "SUCCESS")
-                return xls_path
+                if len(xls_files) == 1:
+                    # Only one file, use it
+                    xls_file = xls_files[0]
+                    xls_path = os.path.join(extract_to, xls_file)
+                    log_debug(f"Found XLS file: {xls_file}", "SUCCESS")
+                    return xls_path
+                else:
+                    # Multiple files - select the latest by modification time
+                    log_debug(f"Found {len(xls_files)} XLS files, selecting the latest...")
+
+                    # Get full paths and modification times
+                    xls_paths_with_times = []
+                    for xls_file in xls_files:
+                        full_path = os.path.join(extract_to, xls_file)
+                        mod_time = os.path.getmtime(full_path)
+                        xls_paths_with_times.append((full_path, xls_file, mod_time))
+                        log_debug(f"  - {xls_file} (modified: {datetime.fromtimestamp(mod_time).strftime('%Y-%m-%d %H:%M:%S')})")
+
+                    # Sort by modification time (descending) and take the latest
+                    xls_paths_with_times.sort(key=lambda x: x[2], reverse=True)
+                    latest_path, latest_file, _ = xls_paths_with_times[0]
+
+                    log_debug(f"Selected latest file: {latest_file}", "SUCCESS")
+                    return latest_path
             else:
                 log_debug("No XLS file found in ZIP", "ERROR")
                 return None
