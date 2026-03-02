@@ -43,7 +43,7 @@ pip install pandas openpyxl xlwt xlrd selenium undetected-chromedriver
 
 2. **Run the automation**:
    ```bash
-   python main_fixed.py
+   python orchestrator.py
    ```
 
 3. **Find your output**:
@@ -89,7 +89,7 @@ Each ZIP contains:
 ```
 ITBI_Runbook/
  config.py                 # Configuration settings
- main_fixed.py            # Main orchestration script
+ orchestrator.py          # Main orchestration script
  downloader.py            # Web scraping module
  parser.py                # Data parsing module
  file_generator_xls.py    # XLS file generation module
@@ -211,7 +211,7 @@ TARGET_MONTH = (2025, 9)
 PROCESS_ALL_MONTHS = False
 ```
 
-Run: `python main_fixed.py`
+Run: `python orchestrator.py`
 
 Expected output: 11 ZIP files (11 ISINs in September 2025)
 

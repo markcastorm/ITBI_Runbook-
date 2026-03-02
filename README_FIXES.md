@@ -63,7 +63,7 @@ METADATA_DEFAULTS = {
 ## 📂 **New Files Created**
 
 1. **`file_generator_xls.py`** - New XLS file generator with all fixes
-2. **`main_fixed.py`** - Updated main script using new generator
+2. **`orchestrator.py`** - Updated main script using new generator
 3. **`README_FIXES.md`** - This documentation file
 
 ---
@@ -97,7 +97,7 @@ TARGET_MONTH = None  # Auto-detect
 PROCESS_ALL_MONTHS = False
 
 # Run:
-python main_fixed.py
+python orchestrator.py
 ```
 
 **Expected Output:**
@@ -112,7 +112,7 @@ TARGET_MONTH = (2025, 9)
 PROCESS_ALL_MONTHS = False
 
 # Run:
-python main_fixed.py
+python orchestrator.py
 ```
 
 **Expected Output:**
@@ -126,7 +126,7 @@ TARGET_MONTH = None
 PROCESS_ALL_MONTHS = True
 
 # Run:
-python main_fixed.py
+python orchestrator.py
 ```
 
 **Expected Output:**
@@ -153,7 +153,7 @@ output/
 
 ## 🎯 **Verification Checklist**
 
-After running `python main_fixed.py`, verify:
+After running `python orchestrator.py`, verify:
 
 - [ ] Files have `.xls` extension (not `.xlsx`)
 - [ ] File names start with `ITBI_`
@@ -176,7 +176,7 @@ pip install xlwt
 nano config.py  # Edit TARGET_MONTH and PROCESS_ALL_MONTHS
 
 # 3. Run automation
-python main_fixed.py
+python orchestrator.py
 
 # 4. Check output
 ls -lh output/*.zip

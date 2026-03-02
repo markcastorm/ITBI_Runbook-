@@ -50,6 +50,9 @@ Thumbs.db
 chromedriver*
 .wdm/
 
+# Debug files
+page_source_debug.html
+
 # Temporary files
 *.tmp
 *.temp

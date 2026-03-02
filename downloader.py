@@ -7,6 +7,7 @@ import os
 import time
 import re
 import zipfile
+import winreg
 from datetime import datetime
 from pathlib import Path
 from selenium.webdriver.common.by import By
@@ -40,9 +41,50 @@ def ensure_directories():
     log_debug(f"Directories ensured: {DOWNLOAD_DIR}, {EXTRACTED_DIR}")
 
 
+def get_chrome_version_from_registry():
+    """
+    Get the installed Chrome version from Windows Registry
+
+    Returns:
+        int: Major version number of Chrome, or None if not found
+    """
+    log_debug("Checking Windows Registry for Chrome version...")
+
+    try:
+        # Try multiple registry paths
+        registry_paths = [
+            (winreg.HKEY_CURRENT_USER, r"Software\Google\Chrome\BLBeacon"),
+            (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Google\Update\Clients\{8A69D345-D564-463c-AFF1-A69D9E530F96}"),
+            (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Google\Chrome\BLBeacon"),
+        ]
+
+        for hkey, path in registry_paths:
+            try:
+                key = winreg.OpenKey(hkey, path)
+                version, _ = winreg.QueryValueEx(key, "version")
+                winreg.CloseKey(key)
+
+                # Extract major version number (e.g., "144.0.7559.110" -> 144)
+                major_version = int(version.split('.')[0])
+                log_debug(f"Found Chrome version: {version} (major: {major_version})", "SUCCESS")
+                return major_version
+            except (FileNotFoundError, WindowsError, OSError):
+                continue
+
+        log_debug("Chrome version not found in registry", "WARNING")
+        return None
+
+    except Exception as e:
+        log_debug(f"Error reading Chrome version from registry: {str(e)}", "WARNING")
+        return None
+
+
 def setup_driver():
     """Set up Chrome WebDriver with download preferences"""
     log_debug("Setting up Chrome WebDriver...")
+
+    # Get Chrome version from registry
+    chrome_version = get_chrome_version_from_registry()
 
     # Get absolute path for downloads
     download_path = os.path.abspath(DOWNLOAD_DIR)
@@ -68,7 +110,14 @@ def setup_driver():
     options.add_argument("--lang=en-US")
 
     try:
-        driver = uc.Chrome(options=options)
+        # Use the detected Chrome version to ensure matching ChromeDriver
+        if chrome_version:
+            log_debug(f"Using Chrome version {chrome_version} for driver initialization")
+            driver = uc.Chrome(options=options, version_main=chrome_version)
+        else:
+            log_debug("Chrome version not detected, using automatic version detection")
+            driver = uc.Chrome(options=options)
+
         log_debug("WebDriver initialized successfully", "SUCCESS")
         return driver
     except Exception as e:
