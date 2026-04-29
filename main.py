@@ -95,7 +95,7 @@ def main():
         
         if not xls_file_path:
             log_debug("Failed to download auction file", "ERROR")
-            print("\n❌ DOWNLOAD FAILED!")
+            print("\n DOWNLOAD FAILED!")
             print("Please check the error messages above for details.")
             return False
         
@@ -109,7 +109,7 @@ def main():
         
         if not parsed_data:
             log_debug("Failed to parse auction data", "ERROR")
-            print("\n❌ PARSING FAILED!")
+            print("\n PARSING FAILED!")
             print("Please check the error messages above for details.")
             return False
         
@@ -123,7 +123,7 @@ def main():
         
         if not file_paths:
             log_debug("Failed to generate files", "ERROR")
-            print("\n❌ FILE GENERATION FAILED!")
+            print("\n FILE GENERATION FAILED!")
             print("Please check the error messages above for details.")
             return False
         
@@ -145,7 +145,7 @@ def main():
         
     except KeyboardInterrupt:
         log_debug("Process interrupted by user", "WARNING")
-        print("\n\n⚠️ PROCESS INTERRUPTED!")
+        print("\n\n PROCESS INTERRUPTED!")
         print("The automation was stopped by the user.")
         return False
         
@@ -155,7 +155,7 @@ def main():
         traceback.print_exc()
         
         print("\n" + "="*80)
-        print("❌ AUTOMATION FAILED!")
+        print(" AUTOMATION FAILED!")
         print("="*80)
         print(f"Error: {str(e)}")
         print("Please check the error messages above for details.")
@@ -171,7 +171,7 @@ def check_dependencies():
         import undetected_chromedriver
         return True
     except ImportError as e:
-        print(f"❌ Missing dependency: {str(e)}")
+        print(f" Missing dependency: {str(e)}")
         print("Please install all required dependencies with:")
         print("pip install pandas selenium undetected-chromedriver openpyxl")
         return False
@@ -186,13 +186,13 @@ if __name__ == "__main__":
     success = main()
     
     if success:
-        print("\n🎉 ITBI data collection completed successfully!")
+        print("\n ITBI data collection completed successfully!")
         print("\nNext steps:")
         print("1. Review the generated files in the output directory")
         print("2. Upload the files to your destination system")
         print("3. Schedule this script to run monthly (e.g., on the 1st of each month)")
         sys.exit(0)
     else:
-        print("\n❌ ITBI data collection failed!")
+        print("\n ITBI data collection failed!")
         print("Please resolve the issues above and try again.")
         sys.exit(1)
