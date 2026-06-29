@@ -80,39 +80,38 @@ def create_data_file(isin, time_series, description, current_month):
         str: Path to created DATA file
     """
     # Create a new DataFrame for the data file
-    # First, get all unique dates and sort them
-    all_dates = set()
-    for ts_type, ts_df in time_series.items():
-        all_dates.update(ts_df['date'].tolist())
-    
-    sorted_dates = sorted(all_dates)
-    
+    # Get the number of rows from the first time series (all should have the same length)
+    first_ts = time_series[TIME_SERIES_ORDER[0]]
+    num_rows = len(first_ts)
+
     # Create the main data structure
     data_rows = []
-    
+
     # Add header row (empty for column A)
     header_row = [""]
     for ts_type in TIME_SERIES_ORDER:
         code = f"{isin}.{TIME_SERIES_MAPPING[ts_type]['suffix']}"
         header_row.append(code)
     data_rows.append(header_row)
-    
+
     # Add description row
     desc_row = [""]
     for ts_type in TIME_SERIES_ORDER:
         desc = f"ISIN:{isin};{description}:{TIME_SERIES_MAPPING[ts_type]['description']}"
         desc_row.append(desc)
     data_rows.append(desc_row)
-    
-    # Add data rows
-    for date in sorted_dates:
+
+    # Add data rows - preserve all rows including duplicate dates
+    for row_idx in range(num_rows):
+        # Get the date from the first time series
+        date = first_ts.iloc[row_idx]['date']
         row = [date]
+
+        # Get values from each time series for this row index
         for ts_type in TIME_SERIES_ORDER:
             ts_df = time_series[ts_type]
-            # Find the value for this date
-            value_row = ts_df[ts_df['date'] == date]
-            if not value_row.empty:
-                value = value_row.iloc[0]['value']
+            if row_idx < len(ts_df):
+                value = ts_df.iloc[row_idx]['value']
                 # Handle NaN values
                 if pd.isna(value):
                     row.append("")
@@ -120,19 +119,20 @@ def create_data_file(isin, time_series, description, current_month):
                     row.append(value)
             else:
                 row.append("")
+
         data_rows.append(row)
     
-    # Create DataFrame
-    columns = ["DATE"] + [f"{isin}.{TIME_SERIES_MAPPING[ts_type]['suffix']}" for ts_type in TIME_SERIES_ORDER]
-    data_df = pd.DataFrame(data_rows, columns=columns)
-    
+    # Create DataFrame without column names (we include custom headers in data_rows)
+    data_df = pd.DataFrame(data_rows)
+
     # Generate filename - use .xlsx instead of .xls to avoid engine issues
     timestamp = current_month.replace("-", "")
     filename = DATA_FILE_PATTERN.format(isin=isin, timestamp=timestamp)
     filepath = os.path.join(OUTPUT_DIR, filename)
-    
+
     # Write to Excel file with openpyxl engine
-    data_df.to_excel(filepath, index=False, engine='openpyxl')
+    # Use header=False to prevent pandas from writing column names (we have custom headers)
+    data_df.to_excel(filepath, index=False, header=False, engine='openpyxl')
     
     log_debug(f"Created DATA file: {filepath}")
     return filepath

@@ -206,12 +206,19 @@ def prepare_isin_data(df, isin):
     """Prepare data for a specific ISIN"""
     # Filter data for the specific ISIN
     isin_data = df[df['ISIN'] == isin].copy()
-    
+
     # Sort by date (ascending order as required)
     isin_data = isin_data.sort_values('data asta')
-    
+
     # Convert date to string format
     isin_data['date_str'] = convert_date_format(isin_data['data asta'])
+
+    # Check for duplicate dates
+    duplicate_dates = isin_data[isin_data.duplicated('date_str', keep=False)]
+    if len(duplicate_dates) > 0:
+        unique_dup_dates = duplicate_dates['date_str'].unique()
+        log_debug(f"  Found {len(duplicate_dates)} rows with duplicate dates: {list(unique_dup_dates)}")
+        log_debug(f"  These will be preserved as separate rows to maintain source integrity")
     
     # Get the description from the appropriate column
     description_col = None
@@ -275,11 +282,14 @@ def create_time_series_data(isin_data, description):
                 log_debug(f"Using column {actual_column} (index {col_index}) for {source_column}")
                 
                 # Create a DataFrame with date and value
+                # Keep all rows, including duplicate dates, to maintain source integrity
                 ts_df = pd.DataFrame({
                     'date': isin_data['date_str'],
                     'value': isin_data[actual_column]
-                })
-                
+                }).reset_index(drop=True)
+
+                log_debug(f"  Created time series: {len(ts_df)} rows (duplicate dates preserved)")
+
                 time_series[ts_type] = ts_df
             else:
                 log_debug(f"Column index {col_index} out of range for {source_column}", "WARNING")
